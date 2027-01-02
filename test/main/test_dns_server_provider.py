@@ -1,3 +1,4 @@
+import time
 from ipaddress import IPv4Address
 from typing import Callable
 from unittest.mock import patch, Mock
@@ -78,6 +79,8 @@ nameserver 198.51.100.1""")
         action()
 
         context = GLib.MainContext.default()
-        while context.pending():
-            context.iteration()
+        deadline = time.monotonic() + 5
+        while not mock.called and time.monotonic() < deadline:
+            if not context.iteration(False):
+                time.sleep(0.01)
         mock.assert_called_with(provider)
